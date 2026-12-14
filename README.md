@@ -20,21 +20,30 @@ A beginner-friendly healthcare management application built with **ASP.NET Core 
   - `backend/HealthCare.Application` — DTOs, Interfaces, and Application Services
   - `backend/HealthCare.Infrastructure` — EF Core SQL Server `AppDbContext`, Repositories, `JwtService`, `AiRegistrationService`
   - `backend/HealthCare.Api` — Thin Web API Controllers & Startup (`Program.cs`)
+- `database` — Standalone SQL Server scripts (`01_CreateDatabaseAndTables.sql`, `02_SeedData.sql`)
 - `frontend` — React + Vite SPA
 
 ---
 
 ## How to Run Locally
 
-### 1. Start the Backend (.NET + SQL Server LocalDB)
-The database (`HealthCareAppDb` on `(localdb)\MSSQLLocalDB`) is created and seeded automatically on startup via `DbInitializer`.
+### 1. Database Setup (SQL Server / `localhost\SQLEXPRESS`)
+You can either run the SQL scripts manually in **SSMS** (or via `sqlcmd`), or let `DbInitializer` create and seed the database automatically when the API starts:
+```powershell
+sqlcmd -S "localhost\SQLEXPRESS" -C -i database\01_CreateDatabaseAndTables.sql
+sqlcmd -S "localhost\SQLEXPRESS" -C -i database\02_SeedData.sql
+```
+*(Demo login users are seeded with PBKDF2-hashed passwords automatically by `DbInitializer` on API startup.)*
+
+### 2. Start the Backend (.NET + SQL Server)
+The connection string in `backend/HealthCare.Api/appsettings.json` points to `localhost\SQLEXPRESS` (Windows Authentication, `HealthCareAppDb`).
 ```powershell
 cd backend\HealthCare.Api
 dotnet run
 ```
 The API listens on `http://localhost:5289`.
 
-### 2. Start the Frontend (React + Vite)
+### 3. Start the Frontend (React + Vite)
 In a second terminal:
 ```powershell
 cd frontend
