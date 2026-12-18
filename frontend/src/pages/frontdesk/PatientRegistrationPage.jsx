@@ -1,35 +1,44 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { UserPlus, Sparkles, Upload, CheckCircle2, Wand2 } from 'lucide-react';
+import { UserPlus, Sparkles, Upload, Bot, Send, RotateCcw } from 'lucide-react';
 import { patientsApi } from '../../api/client';
 import PatientFormFields, { EMPTY_PATIENT_FORM } from '../../components/PatientFormFields';
 
 const SAMPLE_NOTES = [
   {
     label: 'Referral Note Sample',
-    text: `Patient Name: Sophia Martinez
+    text: `Patient Name: Kavita Joshi
 DOB: 1994-08-19
 Gender: Female
-Phone: (555) 912-4480
-Email: sophia.martinez@email.com
-Address: 742 Evergreen Terrace, Austin, TX 78702
+Phone: +91 98260 44801
+Email: kavita.joshi@email.com
+Address: 42 Saket Nagar, Indore, MP 452018
 Blood Group: A+
-Emergency Contact: Carlos Martinez - (555) 912-0011
-Insurance Provider: Cigna HealthCare
-Policy Number: CIG-784512`,
+Emergency Contact: Suresh Joshi - +91 98260 11220
+Insurance Provider: Star Health Insurance
+Policy Number: STAR-784512`,
   },
   {
-    label: 'Freeform Intake Message',
-    text: `Intake for Daniel Brooks, 52 years old, Male, reachable at (555) 334-7789 or dbrooks@mail.com. Living at 218 Riverside Pkwy, Round Rock, TX 78681. Blood type O-. Emergency contact: Hannah Brooks (555) 334-9901. Insured with UnitedHealthcare, Policy # UHC-903411.`,
+    label: 'Quick Chat Registration',
+    text: `Register Aarav Sharma, 34 years old, Male, phone +91 98765 43210, email aarav.sharma@mail.com, living at 18 MG Road, Bengaluru, KA 560001. Blood type O+. Insured with HDFC ERGO Health, Policy # HDFC-903411.`,
   },
 ];
+
+const WELCOME_MSG = {
+  sender: 'agent',
+  text: 'Hi! Describe the patient details in plain English (or paste a referral note / upload a .txt file). I will extract the fields and tell you if anything required is missing.',
+};
 
 export default function PatientRegistrationPage() {
   const [mode, setMode] = useState('manual'); // 'manual' | 'ai'
   const [form, setForm] = useState(EMPTY_PATIENT_FORM);
-  const [rawText, setRawText] = useState('');
-  const [aiSummary, setAiSummary] = useState(null);
-  const [extracting, setExtracting] = useState(false);
+  const [agentInput, setAgentInput] = useState('');
+  const [messages, setMessages] = useState([WELCOME_MSG]);
+  const [agentDraft, setAgentDraft] = useState(null);
+  const [readyToRegister, setReadyToRegister] = useState(false);
+  const [rawNotesHistory, setRawNotesHistory] = useState([]);
+
+  const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -47,50 +56,68 @@ export default function PatientRegistrationPage() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (event) => {
-      setRawText(String(event.target?.result || ''));
+      setAgentInput(String(event.target?.result || ''));
     };
     reader.readAsText(file);
   };
 
-  const handleAiExtract = async () => {
-    if (!rawText.trim()) {
-      setError('Please paste patient intake text or upload a text note first.');
+  const handleResetAgent = () => {
+    setMessages([WELCOME_MSG]);
+    setAgentDraft(null);
+    setReadyToRegister(false);
+    setRawNotesHistory([]);
+    setForm(EMPTY_PATIENT_FORM);
+    setAgentInput('');
+    setError('');
+  };
+
+  const handleSendToAgent = async (textOverride) => {
+    const messageText = (textOverride ?? agentInput).trim();
+    if (!messageText) {
+      setError('Please enter patient details or paste an intake note for the AI Agent.');
       return;
     }
 
     setError('');
     setSuccess('');
-    setExtracting(true);
+    setAsking(true);
+    setMessages((prev) => [...prev, { sender: 'user', text: messageText }]);
+    if (!textOverride) setAgentInput('');
 
     try {
-      const extracted = await patientsApi.aiExtract(rawText);
+      const res = await patientsApi.aiAgent(messageText, agentDraft);
+      const d = res.draft;
+
+      setAgentDraft(d);
+      setReadyToRegister(res.isReadyToRegister);
+      setRawNotesHistory((prev) => [...prev, messageText]);
+
       setForm({
-        fullName: extracted.fullName || '',
-        dateOfBirth: extracted.dateOfBirth ? extracted.dateOfBirth.slice(0, 10) : '',
-        age: extracted.age ? String(extracted.age) : '',
-        gender: extracted.gender || 'Female',
-        phone: extracted.phone || '',
-        email: extracted.email || '',
-        address: extracted.address || '',
-        emergencyContact: extracted.emergencyContact || '',
-        bloodGroup: extracted.bloodGroup || '',
-        insuranceProvider: extracted.insuranceProvider || '',
-        insurancePolicyNumber: extracted.insurancePolicyNumber || '',
+        fullName: d.fullName || '',
+        dateOfBirth: d.dateOfBirth ? d.dateOfBirth.slice(0, 10) : '',
+        age: d.age ? String(d.age) : '',
+        gender: d.gender || 'Female',
+        phone: d.phone || '',
+        email: d.email || '',
+        address: d.address || '',
+        emergencyContact: d.emergencyContact || '',
+        bloodGroup: d.bloodGroup || '',
+        insuranceProvider: d.insuranceProvider || '',
+        insurancePolicyNumber: d.insurancePolicyNumber || '',
       });
-      setAiSummary({
-        mode: extracted.extractionMode,
-        count: extracted.detectedFieldsCount,
-        fields: extracted.detectedFields || [],
-      });
+
+      setMessages((prev) => [
+        ...prev,
+        { sender: 'agent', text: res.agentReply, mode: d.extractionMode },
+      ]);
     } catch (err) {
       setError(err.message);
     } finally {
-      setExtracting(false);
+      setAsking(false);
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const savePatientRecord = async () => {
     setError('');
     setSuccess('');
     setSaving(true);
@@ -109,14 +136,12 @@ export default function PatientRegistrationPage() {
         insuranceProvider: form.insuranceProvider,
         insurancePolicyNumber: form.insurancePolicyNumber,
         registrationType: mode === 'ai' ? 'AI' : 'Manual',
-        aiRawNotes: mode === 'ai' ? rawText : null,
+        aiRawNotes: mode === 'ai' ? rawNotesHistory.join('\n---\n') : null,
       };
 
       const created = await patientsApi.create(payload);
       setSuccess(`Patient ${created.fullName} (${created.patientCode}) registered successfully!`);
-      setForm(EMPTY_PATIENT_FORM);
-      setRawText('');
-      setAiSummary(null);
+      handleResetAgent();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -124,12 +149,17 @@ export default function PatientRegistrationPage() {
     }
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await savePatientRecord();
+  };
+
   return (
     <div className="page">
       <div className="page-header">
         <div>
           <h1>Patient Registration</h1>
-          <p>Register new patients manually or use AI extraction from intake notes</p>
+          <p>Register new patients manually or chat with the AI Registration Agent</p>
         </div>
       </div>
 
@@ -149,7 +179,7 @@ export default function PatientRegistrationPage() {
           onClick={() => handleModeSwitch('ai')}
         >
           <Sparkles size={17} />
-          AI-Powered Registration
+          AI Registration Agent
         </button>
       </div>
 
@@ -167,80 +197,103 @@ export default function PatientRegistrationPage() {
         </div>
       )}
 
-      {/* AI Extraction Input Panel */}
+      {/* AI Registration Agent Panel */}
       {mode === 'ai' && (
         <div className="card ai-panel">
           <div className="ai-panel-header">
-            <div>
-              <h2>AI Intake Note Extractor</h2>
-              <p className="muted">
-                Paste referral notes, patient messages, or upload a `.txt` intake document to
-                auto-fill demographics below.
-              </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div className="agent-avatar"><Bot size={20} /></div>
+              <div>
+                <h2>AI Registration Agent</h2>
+                <p className="muted">
+                  Send patient info in one message or across multiple replies—the agent auto-fills and verifies the form below.
+                </p>
+              </div>
             </div>
-            <label className="btn btn-outline btn-upload">
-              <Upload size={16} />
-              Upload .txt File
-              <input type="file" accept=".txt" onChange={handleFileUpload} hidden />
-            </label>
+            <div className="header-actions">
+              <label className="btn btn-outline btn-sm" style={{ cursor: 'pointer' }}>
+                <Upload size={15} /> Upload .txt
+                <input type="file" accept=".txt" onChange={handleFileUpload} hidden />
+              </label>
+              <button type="button" className="btn btn-outline btn-sm" onClick={handleResetAgent}>
+                <RotateCcw size={15} /> New Chat
+              </button>
+            </div>
           </div>
 
           <div className="sample-chips">
-            <span className="muted">Try a sample:</span>
+            <span className="muted">Try a prompt:</span>
             {SAMPLE_NOTES.map((sample) => (
               <button
                 key={sample.label}
                 type="button"
                 className="chip-btn"
-                onClick={() => setRawText(sample.text)}
+                onClick={() => handleSendToAgent(sample.text)}
+                disabled={asking}
               >
                 {sample.label}
               </button>
             ))}
           </div>
 
-          <textarea
-            className="ai-textarea"
-            rows={5}
-            value={rawText}
-            onChange={(e) => setRawText(e.target.value)}
-            placeholder="Paste unstructured patient details here (name, age/DOB, gender, phone, email, address, blood group, insurance)..."
-          />
+          <div className="agent-chat-box">
+            {messages.map((m, idx) => (
+              <div key={idx} className={`agent-msg ${m.sender}`}>
+                <div className="agent-bubble">
+                  {m.mode && <div className="agent-mode-tag">{m.mode}</div>}
+                  <div>{m.text}</div>
+                </div>
+              </div>
+            ))}
+          </div>
 
-          <div className="ai-actions">
+          <div className="agent-input-row">
+            <textarea
+              rows={2}
+              value={agentInput}
+              onChange={(e) => setAgentInput(e.target.value)}
+              placeholder='Type e.g. "Register Rahul Sharma, 34 Male, phone 555-234-5678, blood group O+"...'
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSendToAgent();
+                }
+              }}
+            />
             <button
               type="button"
               className="btn btn-purple"
-              onClick={handleAiExtract}
-              disabled={extracting}
+              onClick={() => handleSendToAgent()}
+              disabled={asking}
             >
-              <Wand2 size={16} />
-              {extracting ? 'Extracting Fields...' : 'Extract Patient Info with AI'}
+              <Send size={16} />
+              {asking ? 'Thinking...' : 'Send to Agent'}
             </button>
+            {readyToRegister && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={savePatientRecord}
+                disabled={saving}
+              >
+                <UserPlus size={16} />
+                {saving ? 'Saving...' : 'Quick Register'}
+              </button>
+            )}
           </div>
-
-          {aiSummary && (
-            <div className="ai-result-banner">
-              <CheckCircle2 size={18} />
-              <div>
-                <strong>{aiSummary.mode}:</strong> Detected {aiSummary.count} fields (
-                {aiSummary.fields.join(', ') || 'none'}). Review and edit below before saving.
-              </div>
-            </div>
-          )}
         </div>
       )}
 
-      {/* Registration Form (Shared for Manual & AI Review) */}
+      {/* Registration Form (Shared for Manual & AI Agent Review) */}
       <form onSubmit={handleSubmit} className="card">
         <div className="card-header">
           <h2>
             {mode === 'ai'
-              ? 'Review Extracted Patient Information'
+              ? 'Review AI-Extracted Patient Details'
               : 'Enter Patient Demographics'}
           </h2>
           <span className={`pill ${mode === 'ai' ? 'pill-purple' : 'pill-teal'}`}>
-            {mode === 'ai' ? 'AI Assisted' : 'Manual Entry'}
+            {mode === 'ai' ? 'AI Agent Assisted' : 'Manual Entry'}
           </span>
         </div>
 
@@ -250,10 +303,7 @@ export default function PatientRegistrationPage() {
           <button
             type="button"
             className="btn btn-outline"
-            onClick={() => {
-              setForm(EMPTY_PATIENT_FORM);
-              setAiSummary(null);
-            }}
+            onClick={handleResetAgent}
           >
             Clear Form
           </button>

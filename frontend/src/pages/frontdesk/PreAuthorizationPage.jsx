@@ -129,7 +129,7 @@ export default function PreAuthorizationPage() {
                 type="text"
                 value={form.insuranceProvider}
                 onChange={(e) => setForm({ ...form, insuranceProvider: e.target.value })}
-                placeholder="e.g., BlueCross BlueShield"
+                placeholder="e.g., Star Health Insurance"
                 required
               />
             </div>
@@ -140,7 +140,7 @@ export default function PreAuthorizationPage() {
                 type="text"
                 value={form.policyNumber}
                 onChange={(e) => setForm({ ...form, policyNumber: e.target.value })}
-                placeholder="e.g., BCBS-884920"
+                placeholder="e.g., STAR-884920"
                 required
               />
             </div>

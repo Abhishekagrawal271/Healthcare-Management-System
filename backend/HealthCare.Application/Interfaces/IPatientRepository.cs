@@ -6,6 +6,7 @@ public interface IPatientRepository
 {
     Task<List<Patient>> GetAllAsync(string? search = null);
     Task<Patient?> GetByIdAsync(int id);
+    Task<Patient?> GetByEmailOrNameAsync(string email, string fullName);
     Task<int> GetNextPatientNumberAsync();
     Task<Patient> AddAsync(Patient patient);
     Task<Patient> UpdateAsync(Patient patient);

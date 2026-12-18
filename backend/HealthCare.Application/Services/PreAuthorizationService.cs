@@ -51,6 +51,16 @@ public class PreAuthorizationService
         return MapToDto(saved);
     }
 
+    public async Task<PreAuthDto?> DecideAsync(int id, bool approve)
+    {
+        var item = await _preAuthRepository.GetByIdAsync(id);
+        if (item == null) return null;
+
+        item.Status = approve ? "Approved" : "Denied";
+        await _preAuthRepository.UpdateAsync(item);
+        return MapToDto(item);
+    }
+
     internal static PreAuthDto MapToDto(PreAuthorization pa) => new()
     {
         Id = pa.Id,

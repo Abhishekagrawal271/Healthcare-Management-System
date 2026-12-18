@@ -28,12 +28,30 @@ public class PreAuthorizationRepository : IPreAuthorizationRepository
         return await query.OrderByDescending(pa => pa.CreatedAt).ToListAsync();
     }
 
+    public Task<List<PreAuthorization>> GetByPatientIdAsync(int patientId)
+        => _context.PreAuthorizations
+            .Include(pa => pa.Patient)
+            .Where(pa => pa.PatientId == patientId)
+            .OrderByDescending(pa => pa.CreatedAt)
+            .ToListAsync();
+
+    public Task<PreAuthorization?> GetByIdAsync(int id)
+        => _context.PreAuthorizations
+            .Include(pa => pa.Patient)
+            .FirstOrDefaultAsync(pa => pa.Id == id);
+
     public async Task<int> GetNextRequestNumberAsync()
         => (await _context.PreAuthorizations.MaxAsync(pa => (int?)pa.Id) ?? 0) + 2001;
 
     public async Task<PreAuthorization> AddAsync(PreAuthorization preAuthorization)
     {
         _context.PreAuthorizations.Add(preAuthorization);
+        await _context.SaveChangesAsync();
+        return preAuthorization;
+    }
+
+    public async Task<PreAuthorization> UpdateAsync(PreAuthorization preAuthorization)
+    {
         await _context.SaveChangesAsync();
         return preAuthorization;
     }

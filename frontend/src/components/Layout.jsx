@@ -6,9 +6,13 @@ import {
   FileCheck2,
   LogOut,
   HeartPulse,
-  ShieldCheck,
   Stethoscope,
   User,
+  CalendarCheck,
+  CalendarOff,
+  Banknote,
+  SlidersHorizontal,
+  IdCard,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -21,39 +25,84 @@ export default function Layout() {
     navigate('/login');
   };
 
-  const getNavItems = () => {
+  const getNavSections = () => {
     if (!user) return [];
 
     if (user.role === 'FrontDesk') {
       return [
-        { to: '/front-desk/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-        { to: '/front-desk/register', label: 'Patient Registration', icon: UserPlus },
-        { to: '/front-desk/patients', label: 'Patient Demographics', icon: Users },
-        { to: '/front-desk/pre-auth', label: 'Pre-Authorization', icon: FileCheck2 },
+        {
+          label: 'Front Desk',
+          items: [
+            { to: '/front-desk/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+            { to: '/front-desk/register', label: 'Patient Registration', icon: UserPlus },
+            { to: '/front-desk/patients', label: 'Patient Demographics', icon: Users },
+            { to: '/front-desk/pre-auth', label: 'Pre-Authorization', icon: FileCheck2 },
+          ],
+        },
+        {
+          label: 'Staff',
+          items: [{ to: '/hrms/leaves', label: 'Leave Requests', icon: CalendarOff }],
+        },
       ];
     }
 
     if (user.role === 'Doctor') {
-      return [{ to: '/doctor/dashboard', label: 'Doctor Dashboard', icon: Stethoscope }];
+      return [
+        {
+          label: 'Clinical',
+          items: [
+            { to: '/doctor/dashboard', label: 'Doctor Dashboard', icon: Stethoscope },
+            { to: '/hrms/leaves', label: 'Leave Requests', icon: CalendarOff },
+          ],
+        },
+      ];
     }
 
     if (user.role === 'Patient') {
-      return [{ to: '/patient/dashboard', label: 'Patient Portal', icon: User }];
+      return [
+        {
+          label: 'Portal',
+          items: [{ to: '/patient/dashboard', label: 'Patient Portal', icon: User }],
+        },
+      ];
     }
 
     if (user.role === 'Admin') {
       return [
-        { to: '/admin/dashboard', label: 'Admin Console', icon: ShieldCheck },
-        { to: '/front-desk/dashboard', label: 'Front Desk Overview', icon: LayoutDashboard },
-        { to: '/front-desk/patients', label: 'Patient Directory', icon: Users },
-        { to: '/front-desk/pre-auth', label: 'Pre-Authorizations', icon: FileCheck2 },
+        {
+          label: 'HRMS · Workforce',
+          items: [
+            { to: '/admin/dashboard', label: 'HR Dashboard', icon: LayoutDashboard },
+            { to: '/admin/hrms/attendance', label: 'Attendance', icon: CalendarCheck },
+            { to: '/admin/hrms/leaves', label: 'Leave Requests', icon: CalendarOff },
+          ],
+        },
+        {
+          label: 'HRMS · Finance',
+          items: [
+            { to: '/admin/hrms/payroll', label: 'Payroll', icon: Banknote },
+            { to: '/admin/hrms/salary-setup', label: 'Salary Setup', icon: SlidersHorizontal },
+          ],
+        },
+        {
+          label: 'HRMS · Directory',
+          items: [{ to: '/admin/hrms/employees', label: 'Employees', icon: IdCard }],
+        },
+        {
+          label: 'Hospital Desk',
+          items: [
+            { to: '/front-desk/dashboard', label: 'Front Desk Overview', icon: LayoutDashboard },
+            { to: '/front-desk/patients', label: 'Patient Directory', icon: Users },
+            { to: '/front-desk/pre-auth', label: 'Pre-Authorizations', icon: FileCheck2 },
+          ],
+        },
       ];
     }
 
     return [];
   };
 
-  const navItems = getNavItems();
+  const sections = getNavSections();
 
   return (
     <div className="app-shell">
@@ -64,7 +113,7 @@ export default function Layout() {
           </div>
           <div>
             <div className="brand-title">CareFlow</div>
-            <div className="brand-sub">Healthcare System</div>
+            <div className="brand-sub">Hospital &amp; HRMS</div>
           </div>
         </div>
 
@@ -74,19 +123,24 @@ export default function Layout() {
         </div>
 
         <nav className="sidebar-nav">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-              >
-                <Icon size={18} />
-                <span>{item.label}</span>
-              </NavLink>
-            );
-          })}
+          {sections.map((section) => (
+            <div key={section.label} className="nav-section">
+              <div className="nav-section-label">{section.label}</div>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+                  >
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="sidebar-footer">

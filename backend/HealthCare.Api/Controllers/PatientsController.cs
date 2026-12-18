@@ -52,6 +52,18 @@ public class PatientsController : ControllerBase
         return Ok(await _patientService.ExtractWithAiAsync(request.RawText));
     }
 
+    [HttpPost("ai-agent")]
+    [Authorize(Roles = "FrontDesk,Admin")]
+    public async Task<ActionResult<PatientAiAgentResponse>> RunAiAgent([FromBody] PatientAiAgentRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Message))
+        {
+            return BadRequest(new { message = "Please enter a message for the AI Registration Agent." });
+        }
+
+        return Ok(await _patientService.RunAiAgentAsync(request.Message, request.CurrentDraft));
+    }
+
     [HttpPut("{id:int}")]
     [Authorize(Roles = "FrontDesk,Admin")]
     public async Task<ActionResult<Patient>> UpdatePatient(int id, [FromBody] PatientUpdateDto dto)

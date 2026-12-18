@@ -10,7 +10,17 @@ A beginner-friendly healthcare management application built with **ASP.NET Core 
      - **AI-Powered Registration**: Paste unstructured intake notes or upload a `.txt` file, extract structured patient fields with AI, review/edit, and save.
   3. **Patient Demographics**: Search patients, view full demographic profiles, and edit patient details.
   4. **Pre-Authorization**: Select a patient (auto-fills insurance info), enter procedure/diagnosis/cost/urgency details, submit requests, and filter submitted requests.
-- **Doctor**, **Patient**, **Admin** *(Starter Role Workspaces ready for upcoming requirements)*.
+- **Admin (HRMS + Hospital Oversight)** *(Implemented)*:
+  1. **HRMS Dashboard**: Live attendance summary, department progress bars, punch in/out clock, and attention alerts.
+  2. **Attendance**: Monthly shift register (`P`, `H`, `L`, `A`, `WO`, `HO`), click-to-regularize cells, CSV template download, and bulk CSV upload.
+  3. **Leave Requests**: Apply for leave and approve/reject pending requests (automatically updates attendance & LOP).
+  4. **Payroll**: 4-step monthly salary processing (`Draft` → `Locked` → `Approved` → `Disbursed`), PF/ESI/PT/TDS computation, bank CSV export, and printable payslips.
+  5. **Salary Setup & Employees**: Configure Basic/HRA/OT/Night/Statutory rules, custom earnings/deductions, and manage hospital employee directory.
+- **Doctor** *(Implemented)*:
+  1. **Doctor Dashboard**: View scheduled/completed appointments, add clinical notes & prescriptions (`Consult`), schedule follow-ups, review and approve/deny `Pending` pre-authorizations, and inspect patient records.
+  2. **Leave Requests**: Apply for staff leave.
+- **Patient** *(Implemented)*:
+  1. **Patient Portal**: View demographic & insurance card, update contact info, book appointments, view doctor prescriptions/notes, cancel scheduled visits, and track pre-authorization status.
 
 ---
 
@@ -20,7 +30,7 @@ A beginner-friendly healthcare management application built with **ASP.NET Core 
   - `backend/HealthCare.Application` — DTOs, Interfaces, and Application Services
   - `backend/HealthCare.Infrastructure` — EF Core SQL Server `AppDbContext`, Repositories, `JwtService`, `AiRegistrationService`
   - `backend/HealthCare.Api` — Thin Web API Controllers & Startup (`Program.cs`)
-- `database` — Standalone SQL Server scripts (`01_CreateDatabaseAndTables.sql`, `02_SeedData.sql`)
+- `database` — Standalone SQL Server scripts (`01_CreateDatabaseAndTables.sql`, `02_SeedData.sql`, `03_AddHrmsTables.sql`)
 - `frontend` — React + Vite SPA
 
 ---
@@ -57,11 +67,11 @@ Open `http://localhost:5173` in your browser.
 ## Demo Login Accounts
 You can click any role card on the login page or sign in manually:
 
-| Role | Email | Password |
+| Role | Username / Email | Password |
 | :--- | :--- | :--- |
+| **Admin** | `abhi@123` | `abhi@123` |
 | **FrontDesk** | `frontdesk@healthcare.local` | `FrontDesk@123` |
 | **Doctor** | `doctor@healthcare.local` | `Doctor@123` |
 | **Patient** | `patient@healthcare.local` | `Patient@123` |
-| **Admin** | `admin@healthcare.local` | `Admin@123` |
 
 > **Note on AI Extraction**: Works out of the box using the built-in smart intake parser (`AiRegistrationService.cs`). You can optionally add an OpenAI key under `AiSettings:OpenAiApiKey` in `backend/HealthCare.Api/appsettings.json`.

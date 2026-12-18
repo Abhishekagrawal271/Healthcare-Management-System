@@ -40,10 +40,10 @@ public class AuthService
     {
         return new List<DemoUserDto>
         {
-            new() { Role = "FrontDesk", FullName = "Sarah Jenkins", Email = "frontdesk@healthcare.local", Password = "FrontDesk@123", Title = "Front Desk Coordinator" },
-            new() { Role = "Doctor", FullName = "Dr. Michael Chen", Email = "doctor@healthcare.local", Password = "Doctor@123", Title = "Chief Medical Officer" },
-            new() { Role = "Patient", FullName = "Emily Carter", Email = "patient@healthcare.local", Password = "Patient@123", Title = "Registered Patient" },
-            new() { Role = "Admin", FullName = "David Miller", Email = "admin@healthcare.local", Password = "Admin@123", Title = "System Administrator" }
+            new() { Role = "Admin", FullName = "Abhishek Agrawal", Email = "abhi@123", Password = "abhi@123", Title = "HR & System Administrator" },
+            new() { Role = "FrontDesk", FullName = "Priya Sharma", Email = "frontdesk@healthcare.local", Password = "FrontDesk@123", Title = "Front Desk Coordinator" },
+            new() { Role = "Doctor", FullName = "Dr. Rajesh Verma", Email = "doctor@healthcare.local", Password = "Doctor@123", Title = "Chief Medical Officer" },
+            new() { Role = "Patient", FullName = "Ananya Gupta", Email = "patient@healthcare.local", Password = "Patient@123", Title = "Registered Patient" }
         };
     }
 }

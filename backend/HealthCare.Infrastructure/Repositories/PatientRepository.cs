@@ -34,6 +34,17 @@ public class PatientRepository : IPatientRepository
     public Task<Patient?> GetByIdAsync(int id)
         => _context.Patients.FindAsync(id).AsTask();
 
+    public async Task<Patient?> GetByEmailOrNameAsync(string email, string fullName)
+    {
+        var lowerEmail = email.Trim().ToLower();
+        var lowerName = fullName.Trim().ToLower();
+
+        return await _context.Patients.FirstOrDefaultAsync(p =>
+            (!string.IsNullOrEmpty(lowerEmail) && p.Email.ToLower() == lowerEmail) ||
+            (!string.IsNullOrEmpty(lowerName) && p.FullName.ToLower() == lowerName))
+            ?? await _context.Patients.OrderBy(p => p.Id).FirstOrDefaultAsync();
+    }
+
     public async Task<int> GetNextPatientNumberAsync()
         => (await _context.Patients.MaxAsync(p => (int?)p.Id) ?? 0) + 1001;
 

@@ -4,7 +4,7 @@ namespace HealthCare.Application.DTOs;
 
 public class LoginRequest
 {
-    [Required, EmailAddress]
+    [Required]
     public string Email { get; set; } = string.Empty;
 
     [Required]

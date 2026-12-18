@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HeartPulse, Lock, Mail, ArrowRight } from 'lucide-react';
+import { HeartPulse, Lock, User, ArrowRight } from 'lucide-react';
 import { authApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
+const FALLBACK_DEMO_USERS = [
+  { role: 'Admin', fullName: 'Abhishek Agrawal', email: 'abhi@123', password: 'abhi@123', title: 'HR & System Administrator' },
+  { role: 'FrontDesk', fullName: 'Priya Sharma', email: 'frontdesk@healthcare.local', password: 'FrontDesk@123', title: 'Front Desk Coordinator' },
+  { role: 'Doctor', fullName: 'Dr. Rajesh Verma', email: 'doctor@healthcare.local', password: 'Doctor@123', title: 'Chief Medical Officer' },
+  { role: 'Patient', fullName: 'Ananya Gupta', email: 'patient@healthcare.local', password: 'Patient@123', title: 'Registered Patient' },
+];
+
 export default function LoginPage() {
-  const [email, setEmail] = useState('frontdesk@healthcare.local');
-  const [password, setPassword] = useState('FrontDesk@123');
-  const [demoUsers, setDemoUsers] = useState([]);
+  const [email, setEmail] = useState('abhi@123');
+  const [password, setPassword] = useState('abhi@123');
+  const [demoUsers, setDemoUsers] = useState(FALLBACK_DEMO_USERS);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -17,15 +24,13 @@ export default function LoginPage() {
   useEffect(() => {
     authApi
       .getDemoUsers()
-      .then(setDemoUsers)
+      .then((list) => {
+        if (Array.isArray(list) && list.length > 0) {
+          setDemoUsers(list);
+        }
+      })
       .catch(() => {
-        // Fallback list if backend is still starting up
-        setDemoUsers([
-          { role: 'FrontDesk', fullName: 'Sarah Jenkins', email: 'frontdesk@healthcare.local', password: 'FrontDesk@123', title: 'Front Desk Coordinator' },
-          { role: 'Doctor', fullName: 'Dr. Michael Chen', email: 'doctor@healthcare.local', password: 'Doctor@123', title: 'Chief Medical Officer' },
-          { role: 'Patient', fullName: 'Emily Carter', email: 'patient@healthcare.local', password: 'Patient@123', title: 'Registered Patient' },
-          { role: 'Admin', fullName: 'David Miller', email: 'admin@healthcare.local', password: 'Admin@123', title: 'System Administrator' },
-        ]);
+        setDemoUsers(FALLBACK_DEMO_USERS);
       });
   }, []);
 
@@ -53,7 +58,7 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      const user = await login(email, password);
+      const user = await login(email.trim(), password);
       redirectByRole(user.role);
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
@@ -62,6 +67,7 @@ export default function LoginPage() {
     }
   };
 
+  // Auto-login directly when a demo role card is clicked (no Sign In button needed)
   const handleQuickLogin = async (demo) => {
     setEmail(demo.email);
     setPassword(demo.password);
@@ -93,14 +99,14 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="login-form">
             <div className="form-group">
-              <label>Email Address</label>
+              <label>Username / Email</label>
               <div className="input-with-icon">
-                <Mail size={16} />
+                <User size={16} />
                 <input
-                  type="email"
+                  type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder="Enter username or email (e.g. abhi@123)"
                   required
                 />
               </div>
@@ -127,7 +133,7 @@ export default function LoginPage() {
           </form>
 
           <div className="demo-section">
-            <div className="demo-title">Quick Role Login (Demo Accounts)</div>
+            <div className="demo-title">Quick Role Login (Click any card to auto-login)</div>
             <div className="demo-grid">
               {demoUsers.map((demo) => (
                 <button
@@ -141,7 +147,7 @@ export default function LoginPage() {
                     <span className={`role-badge role-${demo.role.toLowerCase()}`}>{demo.role}</span>
                   </div>
                   <div className="demo-name">{demo.fullName}</div>
-                  <div className="demo-role-sub">{demo.title}</div>
+                  <div className="demo-role-sub">{demo.email}</div>
                 </button>
               ))}
             </div>

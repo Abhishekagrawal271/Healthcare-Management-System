@@ -38,4 +38,13 @@ public class PreAuthorizationsController : ControllerBase
 
         return CreatedAtAction(nameof(GetAll), new { id = created.Id }, created);
     }
+
+    [HttpPatch("{id:int}/decision")]
+    [Authorize(Roles = "Doctor,Admin")]
+    public async Task<ActionResult<PreAuthDto>> Decide(int id, [FromBody] PreAuthDecisionDto dto)
+    {
+        var updated = await _preAuthService.DecideAsync(id, dto.Approve);
+        if (updated == null) return NotFound(new { message = "Pre-authorization request not found." });
+        return Ok(updated);
+    }
 }

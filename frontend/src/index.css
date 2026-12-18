@@ -891,3 +891,291 @@ input:focus, select:focus, textarea:focus {
     grid-column: span 1;
   }
 }
+
+/* ---------------- HRMS Attendance, Payroll & Setup ---------------- */
+.nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.nav-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  padding: 4px 10px 2px;
+}
+
+.dept-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dept-bar-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  margin-bottom: 5px;
+}
+
+.progress-track {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+.punch-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.punch-card .card-header {
+  width: 100%;
+}
+
+.punch-clock {
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin: 10px 0 6px;
+}
+
+.punch-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Attendance Matrix */
+.att-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.att-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.att-scroll {
+  overflow: auto;
+  max-height: 70vh;
+}
+
+.att-table th,
+.att-table td {
+  padding: 5px 4px;
+  text-align: center;
+  font-size: 0.78rem;
+  min-width: 32px;
+  white-space: nowrap;
+}
+
+.att-table .att-sticky-col {
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  text-align: left;
+  min-width: 185px;
+  padding: 8px 12px;
+  z-index: 2;
+  border-right: 1px solid var(--border);
+}
+
+.att-table thead th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+  z-index: 3;
+}
+
+.att-table thead th.att-sticky-col {
+  z-index: 4;
+}
+
+.att-cell {
+  display: inline-block;
+  width: 24px;
+  height: 22px;
+  line-height: 22px;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 0.74rem;
+  user-select: none;
+}
+
+.att-cell.clickable {
+  cursor: pointer;
+}
+
+.att-cell.P { background: #d9f2e3; color: #16794a; }
+.att-cell.A { background: #fde0e0; color: #b42323; }
+.att-cell.H { background: #fff1cc; color: #8a6100; }
+.att-cell.L { background: #dbe9fd; color: #1d4e9e; }
+.att-cell.WO { background: #eceff2; color: #64748b; }
+.att-cell.HO { background: #ece3fb; color: #5b34a6; }
+.att-cell.F { color: #cbd5e1; }
+
+/* Payroll Stepper */
+.payroll-steps {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.payroll-step {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.payroll-step:first-child { border-radius: 10px 0 0 10px; }
+.payroll-step:last-child { border-radius: 0 10px 10px 0; }
+.payroll-step.done { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.payroll-step.cur { background: var(--primary); color: #ffffff; font-weight: 600; border-color: var(--primary); }
+
+.check-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.check-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+
+.custom-comp-form {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.2fr 0.8fr auto;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border);
+}
+
+@media (max-width: 900px) {
+  .custom-comp-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-slip,
+  .printable-slip * {
+    visibility: visible;
+  }
+  .printable-slip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: 100%;
+    box-shadow: none;
+  }
+  .noprint {
+    display: none !important;
+  }
+}
+
+/* ---------------- AI Registration Agent Chat ---------------- */
+.agent-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--purple-soft);
+  color: var(--purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.agent-chat-box {
+  background: #ffffff;
+  border: 1px solid #e9d5ff;
+  border-radius: 10px;
+  padding: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agent-msg {
+  display: flex;
+}
+
+.agent-msg.user {
+  justify-content: flex-end;
+}
+
+.agent-msg.agent {
+  justify-content: flex-start;
+}
+
+.agent-bubble {
+  max-width: 82%;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.agent-msg.user .agent-bubble {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.agent-msg.agent .agent-bubble {
+  background: #f5f3ff;
+  color: #3b0764;
+  border: 1px solid #ddd6fe;
+}
+
+.agent-mode-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--purple);
+  margin-bottom: 3px;
+}
+
+.agent-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.agent-input-row textarea,
+.agent-input-row input {
+  flex: 1;
+}

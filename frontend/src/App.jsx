@@ -6,7 +6,14 @@ import FrontDeskDashboard from './pages/frontdesk/FrontDeskDashboard';
 import PatientRegistrationPage from './pages/frontdesk/PatientRegistrationPage';
 import PatientDemographicsPage from './pages/frontdesk/PatientDemographicsPage';
 import PreAuthorizationPage from './pages/frontdesk/PreAuthorizationPage';
-import RolePlaceholderPage from './pages/RolePlaceholderPage';
+import DoctorDashboardPage from './pages/doctor/DoctorDashboardPage';
+import PatientPortalPage from './pages/patient/PatientPortalPage';
+import HrmsDashboardPage from './pages/hrms/HrmsDashboardPage';
+import AttendancePage from './pages/hrms/AttendancePage';
+import LeaveRequestsPage from './pages/hrms/LeaveRequestsPage';
+import PayrollPage from './pages/hrms/PayrollPage';
+import SalarySetupPage from './pages/hrms/SalarySetupPage';
+import EmployeesPage from './pages/hrms/EmployeesPage';
 
 function getHomePathForRole(role) {
   switch (role) {
@@ -94,12 +101,72 @@ export default function App() {
               }
             />
 
-            {/* Starter Workspaces for Doctor, Patient, and Admin */}
+            {/* Admin HRMS Suite */}
+            <Route
+              path="/admin/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={['Admin']}>
+                  <HrmsDashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/hrms/attendance"
+              element={
+                <ProtectedRoute allowedRoles={['Admin']}>
+                  <AttendancePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/hrms/leaves"
+              element={
+                <ProtectedRoute allowedRoles={['Admin']}>
+                  <LeaveRequestsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/hrms/payroll"
+              element={
+                <ProtectedRoute allowedRoles={['Admin']}>
+                  <PayrollPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/hrms/salary-setup"
+              element={
+                <ProtectedRoute allowedRoles={['Admin']}>
+                  <SalarySetupPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/hrms/employees"
+              element={
+                <ProtectedRoute allowedRoles={['Admin']}>
+                  <EmployeesPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Shared Leave Requests for Staff (Doctor & FrontDesk) */}
+            <Route
+              path="/hrms/leaves"
+              element={
+                <ProtectedRoute allowedRoles={['Admin', 'Doctor', 'FrontDesk']}>
+                  <LeaveRequestsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Workspaces for Doctor and Patient */}
             <Route
               path="/doctor/dashboard"
               element={
                 <ProtectedRoute allowedRoles={['Doctor']}>
-                  <RolePlaceholderPage role="Doctor" />
+                  <DoctorDashboardPage />
                 </ProtectedRoute>
               }
             />
@@ -107,15 +174,7 @@ export default function App() {
               path="/patient/dashboard"
               element={
                 <ProtectedRoute allowedRoles={['Patient']}>
-                  <RolePlaceholderPage role="Patient" />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['Admin']}>
-                  <RolePlaceholderPage role="Admin" />
+                  <PatientPortalPage />
                 </ProtectedRoute>
               }
             />

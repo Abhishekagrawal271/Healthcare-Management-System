@@ -53,7 +53,7 @@ export default function PatientFormFields({ form, onChange }) {
           name="fullName"
           value={form.fullName}
           onChange={handleFieldChange}
-          placeholder="e.g., Sophia Martinez"
+          placeholder="e.g., Aarav Sharma"
           required
         />
       </div>
@@ -98,7 +98,7 @@ export default function PatientFormFields({ form, onChange }) {
           name="phone"
           value={form.phone}
           onChange={handleFieldChange}
-          placeholder="e.g., (555) 123-4567"
+          placeholder="e.g., +91 98765 43210"
           required
         />
       </div>
@@ -133,7 +133,7 @@ export default function PatientFormFields({ form, onChange }) {
           name="emergencyContact"
           value={form.emergencyContact}
           onChange={handleFieldChange}
-          placeholder="e.g., Carlos Martinez - (555) 987-6543"
+          placeholder="e.g., Sunita Sharma - +91 98765 11223"
         />
       </div>
 
@@ -144,7 +144,7 @@ export default function PatientFormFields({ form, onChange }) {
           name="address"
           value={form.address}
           onChange={handleFieldChange}
-          placeholder="Street, City, State, ZIP"
+          placeholder="House No, Street, City, State, PIN"
         />
       </div>
 
@@ -155,7 +155,7 @@ export default function PatientFormFields({ form, onChange }) {
           name="insuranceProvider"
           value={form.insuranceProvider}
           onChange={handleFieldChange}
-          placeholder="e.g., BlueCross BlueShield"
+          placeholder="e.g., Star Health Insurance"
         />
       </div>
 
@@ -166,7 +166,7 @@ export default function PatientFormFields({ form, onChange }) {
           name="insurancePolicyNumber"
           value={form.insurancePolicyNumber}
           onChange={handleFieldChange}
-          placeholder="e.g., BCBS-884920"
+          placeholder="e.g., STAR-884920"
         />
       </div>
     </div>

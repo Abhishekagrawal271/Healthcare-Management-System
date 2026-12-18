@@ -89,4 +89,7 @@ public class PatientService
 
     public Task<AiExtractResponse> ExtractWithAiAsync(string rawText)
         => _aiService.ExtractPatientInfoAsync(rawText);
+
+    public Task<PatientAiAgentResponse> RunAiAgentAsync(string message, AiExtractResponse? currentDraft = null)
+        => _aiService.RunPatientAgentAsync(message, currentDraft);
 }

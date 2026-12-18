@@ -11,6 +11,11 @@ public static class DependencyInjection
         services.AddScoped<PatientService>();
         services.AddScoped<PreAuthorizationService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<EmployeeService>();
+        services.AddScoped<AttendanceService>();
+        services.AddScoped<LeaveService>();
+        services.AddScoped<PayrollService>();
+        services.AddScoped<AppointmentService>();
 
         return services;
     }
